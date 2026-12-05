@@ -8,7 +8,11 @@ def patch(root):
     changes={
         'CMakeLists.txt': [
             ('set(WEBOS_APPINFO_ID "com.limelight.webos")','set(WEBOS_APPINFO_ID "com.b9custom.moonlight")'),
-            ('project(moonlight VERSION ${MOONLIGHT_VERSION} LANGUAGES C)','project(moonlight VERSION 0.1.0 LANGUAGES C)'),
+            ('project(moonlight VERSION ${MOONLIGHT_VERSION} LANGUAGES C)','project(moonlight VERSION 0.4.0 LANGUAGES C)'),
+        ],
+        'third_party/ss4s/modules/webos/smp/src/smp_player.c': [
+            ('jkeyval(J_CSTR_TO_JVAL("pauseAtDecodeTime"), jboolean_create(true))',
+             'jkeyval(J_CSTR_TO_JVAL("pauseAtDecodeTime"), jboolean_create(false))'),
         ],
         'deploy/webos/appinfo.json': [('"title": "Moonlight"','"title": "B9 Custom Moonlight"')],
     }
@@ -22,6 +26,6 @@ def patch(root):
             data=data.replace(old,new,1)
         pending.append((path,data))
     for path,data in pending: path.write_text(data)
-    print('Custom app ID, version and launcher title applied.')
+    print('Custom app ID, version, launcher title and SMP pause-off applied.')
 
 if __name__=='__main__': patch(sys.argv[1])
