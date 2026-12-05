@@ -1,0 +1,24 @@
+name: Build experimental baseline
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script syntax
+        run: |
+          bash -n buildkit/build.sh
+          python3 -m py_compile buildkit/patch_source.py buildkit/b9_acb.py audio-test/package.py audio-test/generate.py
+      - name: Build baseline IPK (unverified)
+        run: bash buildkit/build.sh
+      - name: Preserve build logs and artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b9-custom-baseline
+          path: buildkit/output/
+          if-no-files-found: warn
