@@ -1,9 +1,16 @@
 {
   "paging": {
     "page": 1,
-    "count": 0,
+    "count": 1,
     "maxPage": 1,
-    "itemsTotal": 0
+    "itemsTotal": 1
   },
-  "packages": []
+  "packages": [
+    {
+      "id": "com.b9custom.moonlight",
+      "title": "B9 Custom Moonlight",
+      "iconUri": "https://raw.githubusercontent.com/mariotaku/moonlight-tv/v1.6.36/deploy/webos/icon.png",
+      "manifestUrl": "https://github.com/C0mplexed/B9-Custom-Moonlight/releases/download/v0.4.0/com.b9custom.moonlight.manifest.json"
+    }
+  ]
 }
