@@ -44,7 +44,7 @@ export TOOLCHAIN_FILE="$SDK/share/buildroot/toolchainfile.cmake"
 # Avoid relying on a global CI setting. Upstream will update submodules if needed.
 unset CI || true
 bash scripts/webos/easy_build.sh -DCMAKE_BUILD_TYPE=Release
-IPK="$SRC/dist/com.b9custom.moonlight_0.1.0_arm.ipk"
+IPK="$SRC/dist/com.b9custom.moonlight_0.4.0_arm.ipk"
 [[ -s "$IPK" ]] || { echo 'Expected custom IPK missing. Inspect dist/.'; exit 1; }
 cp "$IPK" "$KIT/output/"
 git diff > "$KIT/output/source.patch"
