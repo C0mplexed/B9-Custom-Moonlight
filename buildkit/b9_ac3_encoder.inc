@@ -1,7 +1,7 @@
 /* B9 experimental AC3: fixed-size, in-process encoder, no child process.
  * Input from standard Sunshine negotiation is FL FR FC LFE BL BR.
  * This is also the FFmpeg AV_CH_LAYOUT_5POINT1_BACK plane order.
- * NDL consumes one complete raw AC3 access unit per feed.
+ * Feed one complete raw AC3 access unit to the selected backend.
  */
 #include <errno.h>
 #include <stdint.h>
@@ -81,10 +81,10 @@ static void b9_ac3_submit(SS4S_Player *p) {
             SS4S_AudioFeedResult feed = SS4S_PlayerAudioFeed(p, b9_packet->data, (size_t)b9_packet->size);
             if (feed == SS4S_AUDIO_FEED_OK) {
                 if (++b9_accepted == 1)
-                    commons_log_info("B9-AC3", "First 2560-byte AC3 access unit accepted by NDL; ARC output not yet verified");
+                    commons_log_info("B9-AC3", "First 2560-byte AC3 access unit accepted by %s; ARC output not yet verified", SS4S_GetAudioModuleName());
             } else {
                 /* Do not accumulate latency or retry stale audio. */
-                b9_ac3_drop("NDL audio feed rejected", feed);
+                b9_ac3_drop("Native audio feed rejected", feed);
             }
         }
         av_packet_unref(b9_packet);

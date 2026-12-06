@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 KIT="$(cd -- "$(dirname -- "$0")" && pwd)"
-WORK="$HOME/b9-custom-moonlight-v0.5.0"
+WORK="$HOME/b9-custom-moonlight-v0.5.1"
 SRC="$WORK/moonlight-tv"
 SDK="$WORK/arm-webos-linux-gnueabi_sdk-buildroot"
 mkdir -p "$WORK" "$KIT/output"
@@ -40,16 +40,19 @@ cd "$SRC"
 git submodule update --init --recursive
 python3 "$KIT/patch_source.py" "$SRC"
 python3 "$KIT/patch_ac3.py" "$SRC"
+python3 "$KIT/patch_smp_ac3.py" "$SRC"
 bash "$KIT/build-ac3-ffmpeg.sh" "$SDK" "$WORK" "$KIT/output"
 export TOOLCHAIN_FILE="$SDK/share/buildroot/toolchainfile.cmake"
 [[ -f "$TOOLCHAIN_FILE" ]]
 # Avoid relying on a global CI setting. Upstream will update submodules if needed.
 unset CI || true
 bash scripts/webos/easy_build.sh -DCMAKE_BUILD_TYPE=Release -DB9_AC3_PREFIX="$WORK/b9-ffmpeg-install"
-IPK="$SRC/dist/com.b9custom.moonlight_0.5.0_arm.ipk"
+IPK="$SRC/dist/com.b9custom.moonlight_0.5.1_arm.ipk"
 [[ -s "$IPK" ]] || { echo 'Expected custom IPK missing. Inspect dist/.'; exit 1; }
 cp "$IPK" "$KIT/output/"
 git diff > "$KIT/output/source.patch"
+git -C third_party/ss4s diff > "$KIT/output/ss4s.patch"
+git -C third_party/commons diff > "$KIT/output/commons.patch"
 git rev-parse HEAD > "$KIT/output/upstream-commit.txt"
 git submodule status --recursive > "$KIT/output/submodules.txt"
 sha256sum "$KIT/output/$(basename "$IPK")" | tee "$KIT/output/sha256.txt"

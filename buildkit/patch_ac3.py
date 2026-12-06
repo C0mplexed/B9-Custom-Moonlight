@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolated AC3 experiment on the v0.4.0 recipe; no video or SMP edits."""
+"""AC3 encoder selection for NDL or explicitly paired SMP on webOS4."""
 from pathlib import Path
 import sys
 
@@ -39,11 +39,14 @@ edit("src/app/stream/session.c", "    config->stream.encryptionFlags = ENCFLG_AU
 #ifdef B9_AC3_ENCODER
     if (app_config->b9_ac3 && config->stream.audioConfiguration == AUDIO_CONFIGURATION_51_SURROUND) {
         const char *backend = SS4S_GetAudioModuleName();
-        if (!server->isGfe && backend && strcmp(backend, "ndl-webos4") == 0 &&
+        const char *video_backend = SS4S_GetVideoModuleName();
+        bool supported_backend = backend && (strcmp(backend, "ndl-webos4") == 0 ||
+            (strcmp(backend, "smp-webos4") == 0 && video_backend && strcmp(video_backend, "smp-webos4") == 0));
+        if (!server->isGfe && supported_backend &&
             (audio_cap.codecs & SS4S_AUDIO_AC3) == SS4S_AUDIO_AC3 && audio_cap.maxChannels >= 6) {
             config->b9_ac3 = true;
         } else {
-            commons_log_warn("B9-AC3", "AC3 requires Sunshine and webOS NDL audio; normal audio selected");
+            commons_log_warn("B9-AC3", "AC3 requires Sunshine and NDL or paired SMP audio/video; normal audio selected");
         }
     }
 #endif
@@ -56,7 +59,7 @@ edit("src/app/ui/settings/panes/audio.pane.c",
      """    lv_obj_set_width(ch_dropdown, LV_PCT(100));
 #ifdef B9_AC3_ENCODER
     pref_checkbox(view, "Dolby Digital AC3 (5.1, experimental)", &app_configuration->b9_ac3, false);
-    pref_desc_label(view, "Requires 5.1 Surround, Sunshine and webOS NDL audio. Keep your video backend unchanged.", false);
+    pref_desc_label(view, "Requires Sunshine and 5.1. For ARC test, choose webOS SMP for both audio and video; NDL remains available.", false);
 #endif""")
 name = "src/app/stream/audio/session_audio.c"
 edit(name, '#include "logging.h"', '#include "logging.h"\n\n#ifdef B9_AC3_ENCODER\n' + encoder + '#endif')
@@ -100,7 +103,7 @@ edit(name, "    return SS4S_PlayerAudioOpen(player, &info);",
             commons_log_error("B9-AC3", "Native AC3 open failed (%d); disable AC3 and reconnect", result);
         aud_cleanup();
     } else if (use_ac3) {
-        commons_log_info("B9-AC3", "NDL raw AC3 selected: 48000 Hz, 6 channels, 640 kbps");
+        commons_log_info("B9-AC3", "Raw AC3 selected: 48000 Hz, 6 channels, 640 kbps, backend=%s", SS4S_GetAudioModuleName());
     }
     return result;""")
 edit(name, "static void aud_cleanup() {",
@@ -117,4 +120,4 @@ edit(name, "        SS4S_PlayerAudioFeed(player, buffer, unit_size * decode_len)
 
 for path, data in pending.items():
     path.write_text(data)
-print("B9 AC3 opt-in applied; original video/SS4S modules untouched.")
+print("B9 AC3 encoder selection applied for NDL and paired SMP.")
