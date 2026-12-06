@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 KIT="$(cd -- "$(dirname -- "$0")" && pwd)"
-WORK="$HOME/b9-custom-moonlight-v0.1.0"
+WORK="$HOME/b9-custom-moonlight-v0.5.0"
 SRC="$WORK/moonlight-tv"
 SDK="$WORK/arm-webos-linux-gnueabi_sdk-buildroot"
 mkdir -p "$WORK" "$KIT/output"
@@ -39,12 +39,14 @@ cd "$SRC"
 [[ $(git rev-parse HEAD) == "$(git rev-list -n 1 v1.6.36)" ]] || { echo 'Unexpected source revision. Refusing to modify.'; exit 1; }
 git submodule update --init --recursive
 python3 "$KIT/patch_source.py" "$SRC"
+python3 "$KIT/patch_ac3.py" "$SRC"
+bash "$KIT/build-ac3-ffmpeg.sh" "$SDK" "$WORK" "$KIT/output"
 export TOOLCHAIN_FILE="$SDK/share/buildroot/toolchainfile.cmake"
 [[ -f "$TOOLCHAIN_FILE" ]]
 # Avoid relying on a global CI setting. Upstream will update submodules if needed.
 unset CI || true
-bash scripts/webos/easy_build.sh -DCMAKE_BUILD_TYPE=Release
-IPK="$SRC/dist/com.b9custom.moonlight_0.4.0_arm.ipk"
+bash scripts/webos/easy_build.sh -DCMAKE_BUILD_TYPE=Release -DB9_AC3_PREFIX="$WORK/b9-ffmpeg-install"
+IPK="$SRC/dist/com.b9custom.moonlight_0.5.0_arm.ipk"
 [[ -s "$IPK" ]] || { echo 'Expected custom IPK missing. Inspect dist/.'; exit 1; }
 cp "$IPK" "$KIT/output/"
 git diff > "$KIT/output/source.patch"

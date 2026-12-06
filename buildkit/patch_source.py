@@ -8,7 +8,7 @@ def patch(root):
     changes={
         'CMakeLists.txt': [
             ('set(WEBOS_APPINFO_ID "com.limelight.webos")','set(WEBOS_APPINFO_ID "com.b9custom.moonlight")'),
-            ('project(moonlight VERSION ${MOONLIGHT_VERSION} LANGUAGES C)','project(moonlight VERSION 0.4.0 LANGUAGES C)'),
+            ('project(moonlight VERSION ${MOONLIGHT_VERSION} LANGUAGES C)','project(moonlight VERSION 0.5.0 LANGUAGES C)'),
         ],
         'third_party/ss4s/modules/webos/smp/src/smp_player.c': [
             ('jkeyval(J_CSTR_TO_JVAL("pauseAtDecodeTime"), jboolean_create(true))',
