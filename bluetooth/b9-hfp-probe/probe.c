@@ -102,7 +102,7 @@ static int find_hal(struct phinfo*p,size_t n,void*arg){(void)n;const char*s=p->n
  return 1;}
 static int stop(void){return access(DIR "stop",0)==0||LOAD(foreign_audio);}
 static int wait_state(int*state,int want,int seconds){for(int i=0;i<seconds*10;i++){if(stop())return 0;if(LOAD(*state)==want)return 1;usleep(100000);}return 0;}
-static long now(void){struct timeval t;gettimeofday(&t,0);return t.sec;}
+static int before_deadline(const struct timeval *deadline){struct timeval t;gettimeofday(&t,0);return t.sec<deadline->sec||(t.sec==deadline->sec&&t.usec<deadline->usec);}
 static int env_seconds(const char *name,int def) {
  const char *s=getenv(name); int v=0;
  if(!s||!*s)return def;
@@ -122,17 +122,17 @@ static int capture(void){int fd=-1,out=-1,total=0,err=0,failed=0;int generation=
  /* O_NONBLOCK does not guarantee every vendor ioctl/semaphore is nonblocking. */
  fd=open("/dev/stpbt_sco",RDONLY|NONBLOCK);if(fd<0){logn("SCO open failed",*__errno_location(),0);return 0;}
  out=open(DIR "capture.raw",WRONLY|CREAT|EXCL,0600);if(out<0){logn("capture file failed",*__errno_location(),0);close(fd);return 0;}
- long deadline=now()+capture_seconds;
+ struct timeval deadline;gettimeofday(&deadline,0);deadline.sec+=capture_seconds;
  logn("capture start seconds",capture_seconds,0);
  /* First read activates isochronous reception; do not wait in poll before first read. */
- while(now()<deadline&&!stop()&&LOAD(audio_state)==2&&LOAD(audio_generation)==generation&&total<16*1024*1024){
+ while(before_deadline(&deadline)&&!stop()&&LOAD(audio_state)==2&&LOAD(audio_generation)==generation&&total<16*1024*1024){
   ssize_t n=read(fd,buf,sizeof(buf));
   if(n>0){if(stop()||LOAD(audio_state)!=2||LOAD(audio_generation)!=generation)break;ssize_t w=write(out,buf,(size_t)n);if(w!=n){logn("capture write failed",(int)w,(int)n);failed=1;break;}total+=(int)n;}
   else if(n<0&&(err=*__errno_location())!=11&&err!=4){logn("SCO read failed",err,0);failed=1;break;}
   else {struct pollfd p={fd,1,0};(void)poll(&p,1,100);usleep(10000);}
  }
  close(out);close(fd);logn("capture bytes",total,0);
- return !failed&&!stop()&&LOAD(audio_state)==2&&LOAD(audio_generation)==generation&&now()>=deadline&&total>0;
+ return !failed&&!stop()&&LOAD(audio_state)==2&&LOAD(audio_generation)==generation&&!before_deadline(&deadline)&&total>0;
 }
 static void *worker(void*unused){(void)unused;u32 base=0;int initialized=0,requested=0,success=0;
  const u32 expected[17]={0x71fe5,0x72201,0x72291,0x72381,0x72495,0x72585,0x726d1,0x7281d,0x72965,0x72a3d,0x72b6d,0x72d09,0x72e39,0x72f25,0x73131,0x73d31,0x73dad};
@@ -152,6 +152,8 @@ static void *worker(void*unused){(void)unused;u32 base=0;int initialized=0,reque
  if(stop()){logn("stopped before start",0,0);goto done;}
  if(access(DIR "start",0)!=0){logn("manual start timeout",0,0);goto done;}
  unlink(DIR "start");logn("manual start received",0,0);
+ /* Another owner may have registered during the manual wait. */
+ if(*(void* volatile*)(base+CALLBACK_GLOBAL)){logn("existing HFP owner after wait: refuse",0,0);goto done;}
  STORE(armed,1);int rc=hf->init(&cb,1);logn("init",rc,0);if(rc)goto done;initialized=1;
  for(int i=0;i<30&&!stop();i++)usleep(100000);
  if(stop())goto done;
