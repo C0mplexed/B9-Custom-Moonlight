@@ -1,0 +1,34 @@
+name: Build B9 AC3 Pilot v0.1.2
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/html5-pilot-v012]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Generate and validate MP4 fragments
+        working-directory: html5-pilot
+        run: |
+          python3 generate.py
+          node --check app/probe.js
+          node --check app/fragment.js
+          node --check app/media.js
+          node test_fragments.js
+          node test_acb.js
+          node test_pilot.js
+          node test_buffer.js
+      - name: Package webOS IPK
+        working-directory: html5-pilot
+        run: python3 package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b9-ac3-pilot-0.1.2
+          path: html5-pilot/output/
+          if-no-files-found: error

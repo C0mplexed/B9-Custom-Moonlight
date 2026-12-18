@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>B9 AC3 Pilot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111a24;color:#eef3f8;font:25px Arial,sans-serif}main{padding:3vh 4vw}h1{font-size:42px;margin:0 0 8px}p{margin:8px 0;color:#b9c9d6}small{font-size:19px;color:#a8b7c8}button{background:#263b50;color:white;border:3px solid transparent;border-radius:8px;padding:12px 16px;font-size:21px;margin:6px 6px 6px 0}button:focus{border-color:#7ee9bc;outline:none;background:#355970}button.primary{background:#166a58}#status{color:#8fe8be;font-size:25px;min-height:36px}#caps,#detail,#marker,#acbstatus,#loss{font-size:21px;min-height:28px;word-break:break-word}#detail{color:#b4d4ec}#marker{color:#efd599}#panel{display:flex;align-items:flex-start;margin:12px 0}#media{display:block;width:360px;min-height:60px}#media audio{display:block;width:100%;height:60px}#flash{width:210px;height:203px;background:#254358;border:2px solid #48657c;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#cedde7;font-weight:bold;flex-shrink:0}#flash.on{background:#fff;color:#15222f}#metrics{padding-left:26px;flex:1}
+</style></head>
+<body><main>
+<h1>B9 AC3 Pilot <small>0.1.2</small></h1>
+<p>Kontinuerlig låg AC3-ton och test av ACB Low Delay. Sänk volymen först.</p>
+<div><button id="ac3" class="primary">Start AC3 64 ms</button><button id="pilot">Pilot: på</button><button id="auto">Autopuls: på</button><button id="tone">Testton</button><button id="buffer">Driftbuffert: 384 ms</button></div>
+<div><button id="acbon" class="primary">ACB Low Delay på</button><button id="acboff">ACB av</button><button id="lost">Ljud borta</button><button id="resume">Spela / fortsätt</button><button id="stop">Stopp</button></div>
+<div><button id="prune">Rensa historik: av</button><small>Testet stoppas automatiskt efter 120 s.</small></div>
+<p id="status">Starta AC3. Vänta på pilottonen och de automatiska pulserna.</p>
+<div id="media"></div><div id="panel"><div id="flash">Knappsignal</div><div id="metrics"><p id="caps"></p><p id="detail"></p><p id="marker"></p><p id="acbstatus"></p><p id="loss"></p><small id="last"></small></div></div>
+<p>Pilottonen ska höras svagt hela tiden. Autopuls blinkar och spelar en tydligare ton varannan sekund. Markera Ljud borta om ljudet upphör.</p>
+<small>Uppstart 640 ms, därefter gradvis ned till valt driftmål. Medieklockan är inte en mätning av högtalarens fördröjning. ACB kan nekas av TV:ns webappbehörigheter, använd då SSH.</small>
+</main><script src="media.js"></script><script src="fragment.js"></script><script src="buffer.js"></script><script src="acb.js"></script><script src="probe.js"></script></body></html>

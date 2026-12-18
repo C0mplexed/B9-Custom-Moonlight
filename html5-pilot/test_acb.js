@@ -1,0 +1,10 @@
+const assert=require('assert'),a=require('./app/acb');
+let mine={type:'media',is_foreground:true,currentAppId:a.appId,id:'_test_1',resource:[{resource:'ADEC'}]};
+assert.equal(a.select([mine]),'_test_1');
+assert.throws(()=>a.select([Object.assign({},mine,{currentAppId:'other'})]));
+assert.throws(()=>a.select([Object.assign({},mine,{is_foreground:false})]));
+assert.throws(()=>a.select([Object.assign({},mine,{type:'tv'})]));
+assert.throws(()=>a.select([Object.assign({},mine,{resource:[{resource:'VDEC'}]})]));
+assert.throws(()=>a.select([mine,mine]));
+assert.throws(()=>a.select([Object.assign({},mine,{id:'invalid id'})]));
+console.log('Scoped ACB selector checks passed');
