@@ -1,6 +1,6 @@
 # B9 Custom Moonlight
 
-Experimental Moonlight TV client for rooted LG B9 (webOS 4.x). Based on [Moonlight TV v1.6.36](https://github.com/mariotaku/moonlight-tv/tree/v1.6.36). Separate app ID: `com.b9custom.moonlight`.
+Experimental Moonlight TV client for rooted LG B9 (webOS 4.x). Based on [Moonlight TV v1.6.36](https://github.com/mariotaku/moonlight-tv/tree/v1.6.36). Stable experiment ID: `com.b9custom.moonlight`. v0.5.3 has its own ID: `com.b9custom.moonlight.lowlatency`. See [AC3 low-latency test instructions](docs/ac3-lowlatency-v053.md).
 
 ## Goals
 - Correct AC3 5.1 over HDMI ARC with low latency.

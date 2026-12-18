@@ -1,6 +1,8 @@
-name: Build experimental baseline
+name: Build B9 AC3 low latency v0.5.3
 on:
   workflow_dispatch:
+  push:
+    branches: [experiment/ac3-lowlatency-v053]
 permissions:
   contents: read
 jobs:
@@ -12,13 +14,16 @@ jobs:
       - name: Validate script syntax
         run: |
           bash -n buildkit/build.sh
-          python3 -m py_compile buildkit/patch_source.py buildkit/b9_acb.py audio-test/package.py audio-test/generate.py
-      - name: Build baseline IPK (unverified)
+          python3 -m py_compile buildkit/patch_source.py buildkit/patch_ac3.py buildkit/patch_smp_ac3.py buildkit/patch_ac3_lowlatency.py
+          cc -std=c99 -Wall -Wextra -Werror buildkit/test_b9_smp_clock.c -o /tmp/b9-test-clock
+          /tmp/b9-test-clock
+      - name: Build experimental IPK
         run: bash buildkit/build.sh
       - name: Preserve build logs and artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b9-custom-baseline
+          name: b9-ac3-lowlatency-0.5.3
           path: buildkit/output/
           if-no-files-found: warn
+
