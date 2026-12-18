@@ -1,0 +1,31 @@
+name: Build B9 HTML5 AC3 Probe v0.1.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/html5-ac3-probe-v010]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Generate and validate MP4 fragments
+        working-directory: html5-probe
+        run: |
+          python3 generate.py
+          node --check app/probe.js
+          node --check app/fragment.js
+          node --check app/media.js
+          node test_fragments.js
+      - name: Package webOS IPK
+        working-directory: html5-probe
+        run: python3 package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b9-html5-ac3-probe-0.1.0
+          path: html5-probe/output/
+          if-no-files-found: error

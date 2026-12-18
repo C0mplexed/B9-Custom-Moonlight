@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>B9 HTML5 AC3 Probe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111a24;color:#eef3f8;font:25px Arial,sans-serif}main{padding:3vh 4vw}h1{font-size:42px;margin:0 0 8px}p{margin:8px 0;color:#b9c9d6}small{font-size:19px;color:#a8b7c8}button{background:#263b50;color:white;border:3px solid transparent;border-radius:8px;padding:12px 16px;font-size:23px;margin:6px 6px 6px 0}button:focus{border-color:#7ee9bc;outline:none;background:#355970}button.primary{background:#166a58}#status{color:#8fe8be;font-size:25px;min-height:36px}#caps,#detail,#marker{font-size:21px;min-height:28px;word-break:break-word}#detail{color:#b4d4ec}#marker{color:#efd599}#panel{display:flex;align-items:flex-start;margin:12px 0}#media{width:360px;height:203px;background:#070c12;border:2px solid #3b5062;flex-shrink:0}#media video{width:100%;height:100%;display:block}#media audio{width:100%;height:60px}#flash{margin-left:26px;width:210px;height:203px;background:#254358;border:2px solid #48657c;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#cedde7;font-weight:bold}#flash.on{background:#fff;color:#15222f}#metrics{padding-left:26px;flex:1}
+</style></head>
+<body><main>
+<h1>B9 HTML5 AC3 Probe <small>0.1.0</small></h1>
+<p>Test av liveströmning via HTML5 / MediaSource. Sänk volymen först.</p>
+<div><button id="ac3" class="primary">AC3-ljud (audio)</button><button id="ac3video">AC3-ljud (video)</button><button id="av">H.264 + AC3</button><button id="aac">AAC stereo (kontroll)</button></div>
+<div><button id="tone" class="primary">Testton</button><button id="buffer">Målbuffert: 320 ms</button><button id="resume">Spela / fortsätt</button><button id="stop">Stopp</button></div>
+<p id="status">Välj AC3-ljud (audio) för första testet.</p>
+<div id="panel"><div id="media"></div><div id="flash">Knapp-<br>signal</div><div id="metrics"><p id="caps"></p><p id="detail"></p><p id="marker"></p></div></div>
+<p>Tryck Testton när strömmen rullar. Jämför den vita knappsignalen med tonen i center. I H.264 + AC3 blir även själva videobilden vit när tonen ligger i strömmen.</p>
+<small>Medieklockan och bufferten är inte mätningar av när högtalaren spelar. Kontrollera DD 5.1 på receivern. Om uppspelningen stannar vid start, prova nästa målbuffert.</small>
+</main><script src="media.js"></script><script src="fragment.js"></script><script src="probe.js"></script></body></html>
