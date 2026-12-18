@@ -1,8 +1,8 @@
-name: Build B9 AC3 low latency v0.5.3
+name: Build B9 AC3 low latency v0.5.4
 on:
   workflow_dispatch:
   push:
-    branches: [experiment/ac3-lowlatency-v053]
+    branches: [experiment/ac3-ultralow-v054]
 permissions:
   contents: read
 jobs:
@@ -23,7 +23,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b9-ac3-lowlatency-0.5.3
+          name: b9-ac3-ultralow-0.5.4
           path: buildkit/output/
           if-no-files-found: warn
 

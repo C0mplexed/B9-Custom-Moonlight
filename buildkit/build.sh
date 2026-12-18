@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 KIT="$(cd -- "$(dirname -- "$0")" && pwd)"
-WORK="$HOME/b9-custom-moonlight-v0.5.3"
+WORK="$HOME/b9-custom-moonlight-v0.5.4"
 SDK="$WORK/arm-webos-linux-gnueabi_sdk-buildroot"
 mkdir -p "$WORK" "$KIT/output"
 # Fresh isolated checkout avoids clobbering a previously patched WSL source.
@@ -51,7 +51,7 @@ export TOOLCHAIN_FILE="$SDK/share/buildroot/toolchainfile.cmake"
 # Avoid relying on a global CI setting. Upstream will update submodules if needed.
 unset CI || true
 bash scripts/webos/easy_build.sh -DCMAKE_BUILD_TYPE=Release -DB9_AC3_PREFIX="$WORK/b9-ffmpeg-install"
-IPK="$SRC/dist/com.b9custom.moonlight.lowlatency_0.5.3_arm.ipk"
+IPK="$SRC/dist/com.b9custom.moonlight.ultralow_0.5.4_arm.ipk"
 [[ -s "$IPK" ]] || { echo 'Expected custom IPK missing. Inspect dist/.'; exit 1; }
 cp "$IPK" "$KIT/output/"
 git diff > "$KIT/output/source.patch"

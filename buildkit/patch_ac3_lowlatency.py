@@ -17,13 +17,14 @@ def edit(name, old, new):
 
 # Separate config/cache even on systems where HOME is shared.
 path = 'src/app/platform/webos/path_webos.c'
-edit(path, 'path_join(basedir, "conf")', 'path_join(basedir, "conf-b9-ac3-lowlatency")')
-edit(path, '"/tmp/moonlight-tv/conf"', '"/tmp/b9-ac3-lowlatency/conf"')
-edit(path, 'path_join(basedir, "cache")', 'path_join(basedir, "cache-b9-ac3-lowlatency")')
-edit(path, '"/tmp/moonlight-tv/cache"', '"/tmp/b9-ac3-lowlatency/cache"')
+edit(path, 'path_join(basedir, "conf")', 'path_join(basedir, "conf-b9-ac3-ultralow")')
+edit(path, '"/tmp/moonlight-tv/conf"', '"/tmp/b9-ac3-ultralow/conf"')
+edit(path, 'path_join(basedir, "cache")', 'path_join(basedir, "cache-b9-ac3-ultralow")')
+edit(path, '"/tmp/moonlight-tv/cache"', '"/tmp/b9-ac3-ultralow/cache"')
 
 fields = """    bool b9_ac3;
     bool b9_ac3_no_sync;
+    bool b9_ac3_live;
     bool b9_ac3_sample_pts;
     bool b9_ac3_diagnostics;
     int b9_ac3_buffer_max;"""
@@ -33,12 +34,15 @@ name = 'src/app/app_settings.c'
 edit(name, '    ini_write_bool(fp, "b9_ac3", config->b9_ac3);',
      '''    ini_write_bool(fp, "b9_ac3", config->b9_ac3);
     ini_write_bool(fp, "b9_ac3_no_sync", config->b9_ac3_no_sync);
+    ini_write_bool(fp, "b9_ac3_live", config->b9_ac3_live);
     ini_write_bool(fp, "b9_ac3_sample_pts", config->b9_ac3_sample_pts);
     ini_write_bool(fp, "b9_ac3_diagnostics", config->b9_ac3_diagnostics);
     ini_write_int(fp, "b9_ac3_buffer_max", config->b9_ac3_buffer_max);''')
 edit(name, '    } else if (INI_FULL_MATCH("audio", "device")) {',
      '''    } else if (INI_FULL_MATCH("audio", "b9_ac3_no_sync")) {
         config->b9_ac3_no_sync = INI_IS_TRUE(value);
+    } else if (INI_FULL_MATCH("audio", "b9_ac3_live")) {
+        config->b9_ac3_live = INI_IS_TRUE(value);
     } else if (INI_FULL_MATCH("audio", "b9_ac3_sample_pts")) {
         config->b9_ac3_sample_pts = INI_IS_TRUE(value);
     } else if (INI_FULL_MATCH("audio", "b9_ac3_diagnostics")) {
@@ -46,13 +50,14 @@ edit(name, '    } else if (INI_FULL_MATCH("audio", "device")) {',
     } else if (INI_FULL_MATCH("audio", "b9_ac3_buffer_max")) {
         set_int(&config->b9_ac3_buffer_max, value);
         switch (config->b9_ac3_buffer_max) {
-            case 0: case 4096: case 8192: case 16384: break;
+            case 0: case 2560: case 3072: case 4096: case 8192: case 16384: break;
             default: config->b9_ac3_buffer_max = 0; break;
         }
     } else if (INI_FULL_MATCH("audio", "device")) {''')
 edit('src/app/stream/session.c', '    config->b9_ac3 = false;',
      '''    config->b9_ac3 = false;
     config->b9_ac3_no_sync = app_config->b9_ac3_no_sync;
+    config->b9_ac3_live = app_config->b9_ac3_live;
     config->b9_ac3_sample_pts = app_config->b9_ac3_sample_pts;
     config->b9_ac3_diagnostics = app_config->b9_ac3_diagnostics;
     config->b9_ac3_buffer_max = app_config->b9_ac3_buffer_max;''')
@@ -62,12 +67,15 @@ edit(name, '    pref_desc_label(view, "Requires Sunshine and 5.1. For ARC test, 
     pref_header(view, "AC3 low latency (SMP webOS4)");
     pref_desc_label(view, "Change one setting at a time, then reconnect the stream. Defaults reproduce v0.5.1.", false);
     pref_checkbox(view, "Disable SMP audio sync", &app_configuration->b9_ac3_no_sync, false);
+    pref_checkbox(view, "Use LIVE instead of WEBRTC (AC3 only)", &app_configuration->b9_ac3_live, false);
     pref_title_label(view, "AC3 source buffer maximum");
     static const pref_dropdown_int_entry_t buffers[] = {
         {"Default (32768)", 0, true},
         {"16384", 16384, false},
         {"8192", 8192, false},
         {"4096", 4096, false},
+        {"3072", 3072, false},
+        {"2560 (one AC3 frame)", 2560, false},
     };
     lv_obj_t *buf = pref_dropdown_int(view, buffers, sizeof(buffers) / sizeof(buffers[0]),
                                       &app_configuration->b9_ac3_buffer_max, NULL);
@@ -81,6 +89,7 @@ edit('third_party/ss4s/include/ss4s/audio.h', '    const char *streamName;\n} SS
      '''    const char *streamName;
     /* B9-private AC3 options; unused by other codecs and modules. */
     bool b9_ac3_no_sync;
+    bool b9_ac3_live;
     bool b9_ac3_sample_pts;
     bool b9_ac3_diagnostics;
     int b9_ac3_buffer_max;
@@ -90,6 +99,7 @@ edit(name, '            info.samplesPerFrame = B9_AC3_SAMPLES;',
      '''            info.samplesPerFrame = B9_AC3_SAMPLES;
             if (strcmp(SS4S_GetAudioModuleName(), "smp-webos4") == 0) {
                 info.b9_ac3_no_sync = session->config.b9_ac3_no_sync;
+                info.b9_ac3_live = session->config.b9_ac3_live;
                 info.b9_ac3_sample_pts = session->config.b9_ac3_sample_pts;
                 info.b9_ac3_diagnostics = session->config.b9_ac3_diagnostics;
                 info.b9_ac3_buffer_max = session->config.b9_ac3_buffer_max;
@@ -159,19 +169,21 @@ edit(name, '    uint64_t diff = StarfishPlayerGetTime() - ctx->openTime;',
 #endif''')
 edit(name, '    jvalue_ref option = jobject_create();',
      '''    bool audioSync = true;
+    const char *contentsType = "WEBRTC";
     int audioBufferMax = 32768;
 #ifdef B9_SMP_WEBOS4_AUDIO
     if (audioInfo && audioInfo->codec == SS4S_AUDIO_AC3) {
         audioSync = !audioInfo->b9_ac3_no_sync;
+        if (audioInfo->b9_ac3_live) contentsType = "LIVE";
         switch (audioInfo->b9_ac3_buffer_max) {
-            case 4096: case 8192: case 16384:
+            case 2560: case 3072: case 4096: case 8192: case 16384:
                 audioBufferMax = audioInfo->b9_ac3_buffer_max;
                 break;
             default: break;
         }
         StarfishLibContext->Log(SS4S_LogLevelInfo, "B9-SMP",
-            "AC3 options audioSync=%d srcBufferLevelAudio.max=%d sample_clock=%d diag=%d",
-            audioSync, audioBufferMax, audioInfo->b9_ac3_sample_pts, audioInfo->b9_ac3_diagnostics);
+            "AC3 options audioSync=%d contentsType=%s srcBufferLevelAudio.max=%d sample_clock=%d diag=%d",
+            audioSync, contentsType, audioBufferMax, audioInfo->b9_ac3_sample_pts, audioInfo->b9_ac3_diagnostics);
     }
 #endif
     jvalue_ref option = jobject_create();''')
@@ -179,6 +191,8 @@ edit(name, 'jkeyval(J_CSTR_TO_JVAL("audioSync"), jboolean_true()),',
      'jkeyval(J_CSTR_TO_JVAL("audioSync"), jboolean_create(audioSync)),')
 edit(name, 'jkeyval(J_CSTR_TO_JVAL("srcBufferLevelAudio"), CreateMinMax(1, 32768)),',
      'jkeyval(J_CSTR_TO_JVAL("srcBufferLevelAudio"), CreateMinMax(1, audioBufferMax)),')
+edit(name, 'jkeyval(J_CSTR_TO_JVAL("contentsType"), J_CSTR_TO_JVAL("WEBRTC")),',
+     'jkeyval(J_CSTR_TO_JVAL("contentsType"), jstring_create(contentsType)),')
 header = root / (smp+'b9_smp_clock.h')
 content = (kit/'b9_smp_clock.h').read_text()
 if header.exists() and header.read_text() != content:

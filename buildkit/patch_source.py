@@ -7,14 +7,14 @@ def patch(root):
     root=Path(root)
     changes={
         'CMakeLists.txt': [
-            ('set(WEBOS_APPINFO_ID "com.limelight.webos")','set(WEBOS_APPINFO_ID "com.b9custom.moonlight.lowlatency")'),
-            ('project(moonlight VERSION ${MOONLIGHT_VERSION} LANGUAGES C)','project(moonlight VERSION 0.5.3 LANGUAGES C)'),
+            ('set(WEBOS_APPINFO_ID "com.limelight.webos")','set(WEBOS_APPINFO_ID "com.b9custom.moonlight.ultralow")'),
+            ('project(moonlight VERSION ${MOONLIGHT_VERSION} LANGUAGES C)','project(moonlight VERSION 0.5.4 LANGUAGES C)'),
         ],
         'third_party/ss4s/modules/webos/smp/src/smp_player.c': [
             ('jkeyval(J_CSTR_TO_JVAL("pauseAtDecodeTime"), jboolean_create(true))',
              'jkeyval(J_CSTR_TO_JVAL("pauseAtDecodeTime"), jboolean_create(false))'),
         ],
-        'deploy/webos/appinfo.json': [('"title": "Moonlight"','"title": "B9 AC3 Low Latency"')],
+        'deploy/webos/appinfo.json': [('"title": "Moonlight"','"title": "B9 AC3 Ultra Low"')],
     }
     pending=[]
     for name,pairs in changes.items():
